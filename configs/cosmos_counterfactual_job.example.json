@@ -1,0 +1,22 @@
+{
+  "dataset_path": "/data/Open-H/Surgical/cmr_surgical/cholecystectomy",
+  "embodiment": "cmr_versius",
+  "episode_ids": [4646, 4647, 4648],
+  "seeds": [0, 1, 2],
+  "perturbations": [
+    {"kind": "scale", "alpha": 0.0},
+    {"kind": "scale", "alpha": 0.5},
+    {"kind": "scale", "alpha": 1.5},
+    {"kind": "scale", "alpha": 2.0},
+    {"kind": "reverse_direction"},
+    {"kind": "zero_motion"},
+    {"kind": "swap_arms", "swap": ["left", "right"]}
+  ],
+  "out_dir": "/data/surgos_bundles/cosmos-iter12k-cholecystectomy-cf",
+  "ckpt_path": "checkpoints/Cosmos-H-Surgical-Simulator/checkpoints/iter_000012000-v2/model_ema_bf16.safetensors",
+  "checkpoint_id": "iter_000012000-v2",
+  "dataset_name": "cholecystectomy",
+  "procedure": "cholecystectomy",
+  "data_split": "full",
+  "max_chunks": 6
+}

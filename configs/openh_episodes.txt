@@ -1,0 +1,16 @@
+# One episode (the middle one) from each of the first 14 distinct recorded surgeries in
+# NVIDIA Open-H CMR Versius cholecystectomy (meta/episodes.jsonl order). Format: episode_index recording_id
+17 8253d013-489b-4632-8ea8-c78d02fb1aec
+68 76951692-4ab3-4b0d-9b9a-e08bad065e2e
+108 05a082f7-1457-47f2-8c32-1ca052c55901
+128 7a216f62-008b-4d81-9bda-bc90cebe8a34
+162 bc96c47e-2b02-41a3-8da7-42ab745faeae
+194 1c5fd568-f5ae-48d0-8831-66e664226cf3
+222 9002d1da-40a8-4dcd-97d1-79677474d83d
+257 564e74f1-6a86-4973-938a-bce34cf7897c
+286 f0e8708b-be48-42b1-955e-aa2a0468da44
+307 c5900d00-967e-4397-82ee-01abfbe7a390
+324 1b8d2657-b7da-49ce-b436-a099d77be32c
+358 50683d70-5281-45e6-91f7-0efc787e84c5
+390 39ff7468-2b47-4112-93d7-1478f7656f19
+405 2b689009-d3e5-4920-a059-b941d2a329c1

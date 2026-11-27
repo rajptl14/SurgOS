@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SurgOS report: {{ manifest.name }}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --ink:#1d2430; --muted:#5b6575; --line:#dde2ea; --bg:#fbfbfa; --accent:#2f5d8a; --warn:#8a5a00; --warnbg:#fff4dc; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 14px/1.55 -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 28px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; letter-spacing:-0.01em; }
+  h2 { font-size: 17px; margin: 36px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  h3 { font-size: 14px; margin: 20px 0 6px; }
+  .muted { color: var(--muted); }
+  .banner { background: var(--warnbg); color: var(--warn); border:1px solid #f0d9a6; padding:10px 14px; border-radius:6px; margin:16px 0; font-weight:600; }
+  table { border-collapse: collapse; width:100%; margin: 8px 0 12px; font-variant-numeric: tabular-nums; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align: top; font-size: 12.5px; }
+  th { font-weight:600; color: var(--muted); background:#f3f5f8; }
+  td.num { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; white-space: nowrap; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:6px; padding:10px 12px; }
+  .card .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .card .v { font-size: 18px; font-weight:600; }
+  img { max-width:100%; border:1px solid var(--line); border-radius:4px; background:#fff; }
+  .tag { display:inline-block; font-size:11px; padding:1px 6px; border-radius:10px; background:#eef2f7; color:var(--muted); margin-right:4px; }
+  .tag.surgos { background:#e6eef7; color:#2f5d8a; } .tag.upstream { background:#eef5ea; color:#3f6f2f; } .tag.established { background:#f1eef6; color:#5d3f7a; }
+  code, pre { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  pre { background:#f3f5f8; padding:10px; border-radius:6px; overflow:auto; }
+  footer { margin-top: 48px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body><main>
+<h1>SurgOS evaluation report</h1>
+<div class="muted">{{ manifest.name }} · run <code>{{ manifest.run_id }}</code> · created {{ manifest.created }} · SurgOS {{ manifest.surgos_version }}</div>
+{% if summary.synthetic %}<div class="banner">SYNTHETIC DATA, this run includes SurgOS synthetic validation bundles. Numbers verify implementation behaviour only; they are not results of any real world model and say nothing about surgical video.</div>{% endif %}
+<div class="banner" style="background:#eef2f7;color:#33475b;border-color:#d7e0ea;font-weight:500">Research software, non-clinical. Failure detections are heuristic candidate indicators, not validated clinical hazards.</div>
+
+<h2>1. Run overview</h2>
+<div class="grid">
+  <div class="card"><div class="k">Models</div><div class="v">{{ summary.models|length }}</div></div>
+  <div class="card"><div class="k">Samples evaluated</div><div class="v">{{ manifest.n_samples }}</div><div class="muted">{{ manifest.n_errors }} errors</div></div>
+  <div class="card"><div class="k">Counterfactual episodes</div><div class="v">{{ manifest.n_counterfactual_episodes }}</div></div>
+  <div class="card"><div class="k">Wall time</div><div class="v">{{ manifest.wall_time_s|f(1) }} s</div></div>
+</div>
+<table><tr><th>Model</th><th>Checkpoint</th><th>Episodes</th><th>Samples</th><th>Datasets</th><th>Embodiments</th><th>Synthetic</th></tr>
+{% for m in summary.models %}{% set e = summary.per_model[m] %}<tr><td>{{ m }}</td><td><code>{{ e.checkpoint_id }}</code></td><td class="num">{{ e.n_episodes }}</td><td class="num">{{ e.n_ok }}/{{ e.n_samples }}</td><td>{{ e.datasets|join(", ") }}</td><td>{{ e.embodiments|join(", ") }}</td><td>{{ e.synthetic|f }}</td></tr>{% endfor %}
+</table>
+
+<h2>2. Episode-level metrics</h2>
+<p class="muted">Estimate = mean of per-episode means (seeds averaged within episode); 95% BCa bootstrap interval resampling episodes{% if summary.stats_config.stratify_by_dataset %} within datasets{% endif %} ({{ summary.stats_config.n_boot }} replicates). Origin: <span class="tag upstream">upstream</span> NVIDIA definition, <span class="tag established">established</span> standard metric, <span class="tag surgos">surgos</span> proposed by SurgOS.</p>
+<table><tr><th>Metric</th><th>Origin</th>{% for m in summary.models %}<th>{{ m }}</th>{% endfor %}</tr>
+{% for k, spec in summary.metric_specs.items() %}<tr><td>{{ k }} {% if spec.higher_is_better %}↑{% elif spec.higher_is_better == false %}↓{% endif %}</td><td><span class="tag {{ spec.origin }}">{{ spec.origin }}</span></td>
+{% for m in summary.models %}{% set iv = summary.per_model[m].metrics[k] %}<td class="num" title="{{ iv.unavailable_reasons }}">{{ iv|ci }}<br><span class="muted">n={{ iv.n_available }}/{{ iv.n_total }}</span></td>{% endfor %}</tr>{% endfor %}
+</table>
+{% if figs.metric_bars %}<img src="data:image/png;base64,{{ figs.metric_bars }}" alt="metric bars">{% endif %}
+
+<h2>3. Temporal degradation over the prediction horizon</h2>
+{% for k in ["horizon_l1", "horizon_ssim", "horizon_tcd_px", "horizon_drift_px"] %}{% if figs[k] %}<img src="data:image/png;base64,{{ figs[k] }}" alt="{{ k }}" style="max-width:49%">{% endif %}{% endfor %}
+
+<h2>4. Action-response consistency (ARC)</h2>
+<p class="muted">ARC (image space) correlates commanded per-step instrument translation, mapped by a response map fitted on the ground-truth video of the same episode (leave-one-chunk-out), with the instrument displacement observed in the prediction. 1 = moves as commanded, 0 = unrelated, −1 = reversed. ARC<sub>GT</sub> is the same quantity on ground truth (reference ceiling). ARC is unavailable, never imputed, when actions lack normalization statistics, masks are missing, or the GT response map is not identifiable.</p>
+<table><tr><th>Model</th><th>ARC</th><th>ARC (trimmed)</th><th>Gain</th><th>ARC<sub>GT</sub> ref.</th><th>Available</th><th>Unavailable reasons</th></tr>
+{% for m in summary.models %}{% set e = summary.per_model[m].metrics %}<tr><td>{{ m }}</td><td class="num">{{ e.arc|ci }}</td><td class="num">{{ e.arc_trimmed|ci }}</td><td class="num">{{ e.arc_gain|ci }}</td><td class="num">{{ e.arc_gt_reference|ci }}</td><td class="num">{{ e.arc.n_available }}/{{ e.arc.n_total }}</td><td class="muted">{% for r, n in e.arc.unavailable_reasons.items() %}{{ n }}× {{ r }}<br>{% endfor %}</td></tr>{% endfor %}
+</table>
+
+<h2>5. Counterfactual action sensitivity</h2>
+{% set anycf = namespace(v=false) %}{% for m in summary.models %}{% if summary.per_model[m].counterfactual %}{% set anycf.v = true %}{% endif %}{% endfor %}
+{% if anycf.v %}
+<p class="muted">Separability CS = cross-seed divergence between perturbed and original predictions ÷ cross-seed divergence among original-action replicates (1 = indistinguishable from sampling noise). cARC = ARC of the differential instrument motion (perturbed − original) against the commanded differential. Verdicts are heuristic classifications with documented thresholds.</p>
+{% for m in summary.models %}{% set cf = summary.per_model[m].counterfactual %}{% if cf %}
+<h3>{{ m }} <span class="muted">- {{ cf.n_episodes }} episodes; generated by {{ cf.generated_by|join(", ") }}</span></h3>
+<table><tr><th>Perturbation</th><th>Separability</th><th>cARC</th><th>cARC gain</th><th>Locality</th><th>Verdicts</th></tr>
+{% for cfid, p in cf.per_perturbation.items() %}<tr><td><code>{{ cfid }}</code></td><td class="num">{{ p.separability|ci(2) }}</td><td class="num">{{ p.carc|ci(2) }}</td><td class="num">{{ p.carc_gain|ci(2) }}</td><td class="num">{{ p.locality|ci(2) }}</td><td>{% for v, n in p.verdicts.items() %}<span class="tag">{{ v }} ×{{ n }}</span>{% endfor %}</td></tr>{% endfor %}
+</table>{% endif %}{% endfor %}
+{% if figs.counterfactual %}<img src="data:image/png;base64,{{ figs.counterfactual }}" alt="counterfactual">{% endif %}
+{% else %}<p class="muted">No counterfactual predictions were supplied for this run.</p>{% endif %}
+
+<h2>6. Failure localisation</h2>
+{% if figs.failures %}<img src="data:image/png;base64,{{ figs.failures }}" alt="failures">{% endif %}
+{% for m in summary.models %}{% set de = summary.per_model[m].detection_eval %}{% if de %}
+<h3>{{ m }}: detection vs. independent labels <span class="muted">(sources: {{ de.label_sources|join(", ") }}; tolerance ±{{ de.tolerance_frames }} frames)</span></h3>
+<table><tr><th>Category</th><th>Detections</th><th>Precision</th><th>Events</th><th>Recall</th><th>F1</th></tr>
+{% for c, v in de.per_category.items() %}<tr><td>{{ c }}</td><td class="num">{{ v.n_detections }}</td><td class="num">{{ v.precision|f(2) }}</td><td class="num">{{ v.n_events }}</td><td class="num">{{ v.recall|f(2) }}</td><td class="num">{{ v.f1|f(2) }}</td></tr>{% endfor %}
+<tr><th>micro</th><td class="num">{{ de.micro.n_detections }}</td><td class="num">{{ de.micro.precision|f(2) }}</td><td class="num">{{ de.micro.n_events }}</td><td class="num">{{ de.micro.recall|f(2) }}</td><td class="num">{{ de.micro.f1|f(2) }}</td></tr>
+</table>
+{% if de.sample_level_systematic %}<table><tr><th>Systematic behaviour (sample level)</th><th>TP</th><th>FN</th><th>FP</th><th>TN</th><th>Sensitivity</th><th>Specificity</th></tr>{% for c, v in de.sample_level_systematic.items() %}<tr><td>{{ c }}</td><td class="num">{{ v.tp }}</td><td class="num">{{ v.fn }}</td><td class="num">{{ v.fp }}</td><td class="num">{{ v.tn }}</td><td class="num">{{ v.sensitivity|f(2) }}</td><td class="num">{{ v.specificity|f(2) }}</td></tr>{% endfor %}</table>{% endif %}
+{% endif %}{% endfor %}
+
+<h2>7. Paired model comparisons</h2>
+<p class="muted">Differences b − a on shared episodes (seeds averaged within episode). Bootstrap CI, exact/Monte-Carlo sign-flip test, Holm adjustment across metrics within each pair. Report effect sizes with intervals; p-values are secondary.</p>
+{% for p in summary.paired %}
+<h3>{{ p.b }} − {{ p.a }} {% if not p.compatibility.compatible %}<span class="tag" style="background:#fde8e8;color:#8a1f1f">incompatible: {{ p.compatibility.blocking|join("; ") }}</span>{% endif %}</h3>
+{% for w in p.compatibility.warnings %}<div class="muted">⚠ {{ w }}</div>{% endfor %}
+<table><tr><th>Metric</th><th>n episodes</th><th>Mean diff [95% CI]</th><th>d<sub>z</sub></th><th>p (sign-flip)</th><th>p (Holm)</th></tr>
+{% for k, c in p.metrics.items() %}{% if c.available %}<tr><td>{{ k }}</td><td class="num">{{ c.n_shared_clusters }}</td><td class="num">{{ c.mean_diff_b_minus_a|f }} [{{ c.diff_ci.lo|f }}, {{ c.diff_ci.hi|f }}]</td><td class="num">{{ c.cohen_dz|f(2) }}</td><td class="num">{{ c.p_sign_flip|f(4) }}</td><td class="num">{{ c.p_sign_flip_holm|f(4) }}</td></tr>{% else %}<tr><td>{{ k }}</td><td colspan="5" class="muted">{{ c.reason }}</td></tr>{% endif %}{% endfor %}
+</table>{% endfor %}
+
+{% if baseline %}
+<h2>8. Baseline (upstream NVIDIA workflow) vs SurgOS</h2>
+<p class="muted">Upstream metric code executed unmodified from <code>{{ baseline.upstream.path }}</code> (sha256 {{ baseline.upstream.source_sha256[:12] }}…).</p>
+<table><tr><th>Model</th><th>Shared-metric parity</th><th>Max |Δ| FDS</th><th>Max |Δ| GATC</th><th>Max |Δ| TCD</th><th>Upstream s/sample</th><th>SurgOS full s/sample</th></tr>
+{% for m, e in baseline.per_model.items() %}<tr><td>{{ m }}</td><td class="num">{{ e.parity.samples_all_agree }}/{{ e.n_samples }}</td><td class="num">{{ e.parity.max_abs_diff.get('mean_l1')|f(8) }}</td><td class="num">{% if 'gatc' in e.parity.max_abs_diff %}{{ e.parity.max_abs_diff.gatc|f(8) }}{% else %}<span class="muted">unavailable (no masks)</span>{% endif %}</td><td class="num">{% if 'tcd' in e.parity.max_abs_diff %}{{ e.parity.max_abs_diff.tcd|f(8) }}{% else %}<span class="muted">unavailable (no masks)</span>{% endif %}</td><td class="num">{{ e.runtime.upstream_metric_code_s_per_sample|f(3) }}</td><td class="num">{{ e.runtime.surgos_full_pipeline_s_per_sample|f(3) }}</td></tr>{% endfor %}
+</table>
+{% if baseline.decision_reliability %}
+<h3>Decision reliability: which model is better?</h3>
+<p class="muted">Every subset of k episodes is evaluated. <b>Correct / wrong / abstain</b>: verdict on the real data vs the winner on all episodes. <b>False alarm</b>: rate of declaring any winner after randomly swapping which model produced each episode's results (no true difference). NVIDIA rules use NVIDIA's unmodified <code>aggregate_checkpoint_results</code>.</p>
+{% for pair, dr in baseline.decision_reliability.items() %}{% for metric, r in dr.metrics.items() %}
+<div><b>{{ pair }}</b>: {{ metric }} (full-data winner: {{ dr[r.full_data_winner] if r.full_data_winner else "none" }})</div>
+<table><tr><th>k episodes</th><th>Rule</th><th>Correct</th><th>Wrong</th><th>Abstain</th><th>False alarm (null)</th></tr>
+{% for k, v in r.by_k.items() %}{% if k|int == dr.n_episodes or k|int == 6 or k|int == 3 %}{% for rule, label in [("nvidia_rank","NVIDIA: rank by mean"),("nvidia_ci","NVIDIA: _ci95 non-overlap"),("surgos_paired","SurgOS: paired episode test")] %}
+<tr><td class="num">{{ k }}</td><td>{{ label }}</td><td class="num">{{ (v.real[rule].correct*100)|round|int }}%</td><td class="num">{{ (v.real[rule].wrong*100)|round|int }}%</td><td class="num">{{ (v.real[rule].abstain*100)|round|int }}%</td><td class="num">{{ (v.null_false_alarm_rate[rule]*100)|round|int }}%</td></tr>{% endfor %}{% endif %}{% endfor %}
+</table>{% endfor %}{% endfor %}
+<p class="muted">{{ (baseline.decision_reliability.values()|list)[0].note }}</p>
+{% endif %}
+<h3>Detection against labels (category-agnostic, event level)</h3>
+<table><tr><th>Model</th><th>SurgOS P / R / F1</th><th>Baseline (upstream per-frame L1) P / R / F1</th><th>Sample-level SurgOS F1</th><th>Sample-level baseline (FDS top-k, oracle k) F1</th></tr>
+{% for m, e in baseline.per_model.items() %}{% if e.detection_vs_labels %}{% set a = e.detection_vs_labels.event_level_category_agnostic %}{% set s = e.detection_vs_labels.sample_level %}<tr><td>{{ m }}</td><td class="num">{{ a.surgos.precision|f(2) }} / {{ a.surgos.recall|f(2) }} / {{ a.surgos.f1|f(2) }}</td><td class="num">{{ a.baseline_upstream_l1.precision|f(2) }} / {{ a.baseline_upstream_l1.recall|f(2) }} / {{ a.baseline_upstream_l1.f1|f(2) }}</td><td class="num">{{ s.surgos_any_detection.f1|f(2) }}</td><td class="num">{{ s.baseline_fds_top_k_oracle.f1|f(2) }}</td></tr>{% endif %}{% endfor %}
+</table>
+<h3>Review-effort proxy (simulated idealised reviewer, not human data)</h3>
+<table><tr><th>Model</th><th>Level</th><th>Baseline frames</th><th>SurgOS frames</th><th>Relative change</th></tr>
+{% for m, e in baseline.per_model.items() %}{% if e.review_effort_proxy and e.review_effort_proxy.available %}{% for lv, v in e.review_effort_proxy.levels.items() %}<tr><td>{{ m }}</td><td>{{ lv }} of events</td><td class="num">{{ v.baseline_frames }}</td><td class="num">{{ v.surgos_frames }}</td><td class="num">{% if v.relative_reduction is not none %}{{ (v.relative_reduction*100)|round(1) }}% fewer{% else %}-{% endif %}</td></tr>{% endfor %}{% endif %}{% endfor %}
+</table>
+<p class="muted">Negative "fewer" values mean SurgOS required more frames. Automated research steps: upstream {{ baseline.automation_counts.upstream_automated }}/{{ baseline.automation_counts.steps }}, SurgOS {{ baseline.automation_counts.surgos_automated }}/{{ baseline.automation_counts.steps }} (fixed checklist in surgos.baseline.compare).</p>
+{% for c in baseline.caveats %}<div class="muted">• {{ c }}</div>{% endfor %}
+{% endif %}
+
+<h2>9. Methods summary and limitations</h2>
+<ul>
+<li>FDS, SSIM, GATC, TCD follow NVIDIA's definitions in <code>scripts/README_EVALUATION.md</code>; parity with the upstream code is tested.</li>
+<li>ARC, counterfactual separability/cARC/locality, the failure detectors and the episode-cluster statistics are SurgOS proposals. They have not been validated against clinical outcomes or expert annotations of real Cosmos output unless a reviewer study is reported here.</li>
+<li>All instrument quantities are image-space (pixels). Robot-space accuracy of predicted scenes cannot be measured from monocular predicted video.</li>
+<li>Instrument-mask provenance: {{ summary.signatures.values()|map(attribute="segmentation_sources")|list }}. Segmentation errors propagate into GATC, TCD, tracking and ARC.</li>
+<li>Full definitions: docs/METRICS.md; protocol: docs/EXPERIMENTAL_PROTOCOL.md.</li>
+</ul>
+
+<h2>10. Reproducibility manifest</h2>
+<table>
+<tr><th>Config hash</th><td><code>{{ manifest.config_hash }}</code> (metric config <code>{{ manifest.metric_config_hash }}</code>)</td></tr>
+<tr><th>Seed</th><td>{{ manifest.seed }}</td></tr>
+<tr><th>Python / platform</th><td>{{ manifest.environment.python }} · {{ manifest.environment.platform }}</td></tr>
+<tr><th>Repository</th><td><code>{{ manifest.environment.repository.commit }}</code>{% if manifest.environment.repository.dirty %} (working tree modified){% endif %}</td></tr>
+<tr><th>Packages</th><td>{% for k, v in manifest.environment.packages.items() %}{% if v %}<span class="tag">{{ k }} {{ v }}</span>{% endif %}{% endfor %}</td></tr>
+<tr><th>Inputs</th><td>{% for i in manifest.inputs %}<div><code>{{ i.bundle_id }}</code> · {{ i.n_samples }} samples · bundle.json sha256 {{ i.bundle_json_sha256[:12] }}…</div>{% endfor %}<div class="muted">{{ input_hash_count }} input files hashed (sha256) in manifest.json</div></td></tr>
+</table>
+<footer>Generated by SurgOS {{ manifest.surgos_version }}. SurgOS extends the NVIDIA Cosmos-H-Surgical-Simulator evaluation pipeline (Apache-2.0); see docs/ATTRIBUTION.md.</footer>
+</main></body></html>

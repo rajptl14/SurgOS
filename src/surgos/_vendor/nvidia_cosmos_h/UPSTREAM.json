@@ -1,0 +1,16 @@
+{
+  "source": "https://github.com/NVIDIA-Medtech/Cosmos-H-Surgical-Simulator",
+  "commit": "b87686732c9e88ef1ddb117add3d6e067e8b8b60",
+  "license": "Apache-2.0 (see LICENSE in this directory)",
+  "note": "Byte-identical copies of upstream files, stored with a non-.py suffix so they are never imported. SurgOS executes selected pure-NumPy metric functions from quant_eval (AST-extracted) for parity testing, and parses groot_configs for layout drift tests.",
+  "files": {
+    "quant_eval.py.upstream": {
+      "upstream_path": "scripts/cosmos_h_surgical_simulator_quant_eval.py",
+      "sha256": "b9225bdb18fbfd004fece0c086c644089de29fab2673967a61b8a206e0f617c9"
+    },
+    "groot_configs.py.upstream": {
+      "upstream_path": "cosmos_predict2/_src/predict2/action/datasets/gr00t_dreams/groot_configs.py",
+      "sha256": "f668085f9b1adba53a9881cb3f5f3833e4dd250a0eeff0c982f06035f3917d78"
+    }
+  }
+}

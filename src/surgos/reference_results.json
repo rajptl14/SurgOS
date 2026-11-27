@@ -1,0 +1,82 @@
+{
+ "models": {
+  "SYNTHETIC-action_blind": {
+   "metrics": {
+    "fds_mean_l1": 0.056902623161914995,
+    "mean_ssim": 0.7891899302808775,
+    "gatc": 0.16732400826488933,
+    "tcd_px": 26.511014103889465,
+    "arc": -0.02538120419417148,
+    "arc_trimmed": -0.009111498550705593,
+    "traj_mean_drift_px": 23.843008132728034
+   },
+   "parity_all_agree": true,
+   "n_samples": 24,
+   "surgos_event_f1": 0.9285714285714286,
+   "baseline_event_f1": 0.7000000000000001,
+   "cf_verdicts": {
+    "insensitive": 28
+   }
+  },
+  "SYNTHETIC-drifting": {
+   "metrics": {
+    "fds_mean_l1": 0.08475233618971995,
+    "mean_ssim": 0.7324476219644701,
+    "gatc": 0.48533957699934643,
+    "tcd_px": 2.947390004992485,
+    "arc": 0.6942049480967332,
+    "arc_trimmed": 0.8221250211553501,
+    "traj_mean_drift_px": 3.2679298802471624
+   },
+   "parity_all_agree": true,
+   "n_samples": 24,
+   "surgos_event_f1": 0.9285714285714286,
+   "baseline_event_f1": 0.5,
+   "cf_verdicts": {
+    "responsive-coherent": 21,
+    "weakly-sensitive": 6,
+    "responsive-incoherent": 1
+   }
+  },
+  "SYNTHETIC-faithful": {
+   "metrics": {
+    "fds_mean_l1": 0.020923729894329206,
+    "mean_ssim": 0.9309667818317258,
+    "gatc": 0.877681682507197,
+    "tcd_px": 0.496249794960022,
+    "arc": 0.785489485950137,
+    "arc_trimmed": 0.89273712063066,
+    "traj_mean_drift_px": 0.9826328165354993
+   },
+   "parity_all_agree": true,
+   "n_samples": 24,
+   "surgos_event_f1": 0.9,
+   "baseline_event_f1": 0.3076923076923077,
+   "cf_verdicts": {
+    "responsive-coherent": 26,
+    "responsive-partial": 1,
+    "responsive-incoherent": 1
+   }
+  },
+  "SYNTHETIC-mirrored": {
+   "metrics": {
+    "fds_mean_l1": 0.05708276573568582,
+    "mean_ssim": 0.7924614791861839,
+    "gatc": 0.3104379147601624,
+    "tcd_px": 17.037415027618408,
+    "arc": 0.01616669469473324,
+    "arc_trimmed": 0.0711749902700176,
+    "traj_mean_drift_px": 16.05157946961833
+   },
+   "parity_all_agree": true,
+   "n_samples": 24,
+   "surgos_event_f1": 0.8695652173913044,
+   "baseline_event_f1": 0.47058823529411764,
+   "cf_verdicts": {
+    "responsive-incoherent": 24,
+    "responsive-partial": 4
+   }
+  }
+ },
+ "notice": "SYNTHETIC benchmark reference (implementation verification only; not results of any real model)."
+}

@@ -1,0 +1,19 @@
+# Evaluation of REAL Cosmos-H-Surgical-Simulator predictions (edit paths). Bundles are produced by
+# `surgos import-upstream-inference` or the Cosmos counterfactual runner (GPU).
+name: Cosmos CMR held-out evaluation (iter12k vs iter6k)
+description: >
+  Pre-registered: primary metrics ARC and FDS on held-out CMR episodes, 3 seeds, 6 chunks.
+bundles:
+  - ../workspace/imports/cosmos-iter12k-cmr
+  - ../workspace/imports/cosmos-iter6k-cmr
+output_root: ../workspace/runs
+workers: 8
+segmentation:
+  mode: sam3                      # or "provided" when bundles contain annotated / precomputed masks
+  sam3_checkpoint: /path/to/medical_sam3_cholecseg8k.pt
+metrics:
+  gatc: {k_translation_px: 3}
+  arc: {min_r2: 0.25, min_transitions: 8, max_lag: 3}
+failures:
+  params: {}                      # keep defaults or thresholds fixed on a disjoint tuning split
+stats: {n_boot: 4000, stratify_by_dataset: true}

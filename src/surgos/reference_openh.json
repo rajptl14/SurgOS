@@ -1,0 +1,67 @@
+{
+ "models": {
+  "reference-flow": {
+   "metrics": {
+    "fds_mean_l1": 0.24228093559997013,
+    "mean_ssim": 0.3657659344478614,
+    "mean_psnr": 15.322624628993255,
+    "l1_early_c1": 0.12939348782245547,
+    "l1_mid_c2c3": 0.225760217075451,
+    "l1_late_c4c6": 0.29092389720882106,
+    "gatc": null,
+    "tcd_px": null,
+    "arc": null,
+    "arc_trimmed": null,
+    "traj_mean_drift_px": null
+   },
+   "parity_all_agree": true,
+   "n_samples": 26,
+   "surgos_event_f1": null,
+   "baseline_event_f1": null,
+   "failures_per_category": {
+    "discontinuity": 0,
+    "chunk_boundary_discontinuity": 0,
+    "fidelity_drop": 25,
+    "progressive_divergence": 26,
+    "tool_disappearance": 0,
+    "trajectory_jump": 0,
+    "inconsistent_tool_motion": 0,
+    "detail_loss": 0,
+    "motion_freeze": 0
+   },
+   "cf_verdicts": {}
+  },
+  "reference-hold": {
+   "metrics": {
+    "fds_mean_l1": 0.18605616913598955,
+    "mean_ssim": 0.4339502227022989,
+    "mean_psnr": 17.103342444430005,
+    "l1_early_c1": 0.11717496770553484,
+    "l1_mid_c2c3": 0.17517963385519883,
+    "l1_late_c4c6": 0.21626759313333493,
+    "gatc": null,
+    "tcd_px": null,
+    "arc": null,
+    "arc_trimmed": null,
+    "traj_mean_drift_px": null
+   },
+   "parity_all_agree": true,
+   "n_samples": 26,
+   "surgos_event_f1": null,
+   "baseline_event_f1": null,
+   "failures_per_category": {
+    "discontinuity": 0,
+    "chunk_boundary_discontinuity": 0,
+    "fidelity_drop": 34,
+    "progressive_divergence": 15,
+    "tool_disappearance": 0,
+    "trajectory_jump": 0,
+    "inconsistent_tool_motion": 0,
+    "detail_loss": 0,
+    "motion_freeze": 18
+   },
+   "cf_verdicts": {}
+  }
+ },
+ "notice": "REAL DATA reference: NVIDIA Open-H CMR Versius cholecystectomy (CC BY 4.0), one episode from each of 13 different recorded surgeries (configs/openh_episodes.txt; 1 of 14 listed excluded by NVIDIA clutch filtering), 26 clips, extracted with NVIDIA data pipeline. Models are classical action-blind reference predictors, not world models."
+}

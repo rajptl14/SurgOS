@@ -1,0 +1,13 @@
+# SYNTHETIC validation experiment (CPU only). Build the benchmark first:
+#   surgos synth --out workspace/benchmarks/synthetic-v1
+name: SYNTHETIC validation demo (config)
+description: Implementation verification on the SurgOS synthetic benchmark. Not model results.
+bundles:
+  - ../workspace/benchmarks/synthetic-v1/bundles/faithful
+  - ../workspace/benchmarks/synthetic-v1/bundles/drifting
+  - ../workspace/benchmarks/synthetic-v1/bundles/action_blind
+  - ../workspace/benchmarks/synthetic-v1/bundles/mirrored
+output_root: ../workspace/runs
+workers: 4
+segmentation: {mode: provided}
+stats: {n_boot: 2000, stratify_by_dataset: true}

@@ -1,0 +1,20 @@
+SurgOS
+Copyright 2026 SurgOS contributors
+
+This product includes software developed by NVIDIA CORPORATION & AFFILIATES
+(NVIDIA-Medtech/Cosmos-H-Surgical-Simulator, https://github.com/NVIDIA-Medtech/Cosmos-H-Surgical-Simulator),
+licensed under the Apache License, Version 2.0:
+  - src/surgos/_vendor/nvidia_cosmos_h/quant_eval.py.upstream
+      (unmodified copy of scripts/cosmos_h_surgical_simulator_quant_eval.py)
+  - src/surgos/_vendor/nvidia_cosmos_h/groot_configs.py.upstream
+      (unmodified copy of cosmos_predict2/_src/predict2/action/datasets/gr00t_dreams/groot_configs.py)
+Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+The FDS, GATC and TCD metric definitions are NVIDIA's (scripts/README_EVALUATION.md upstream); SurgOS
+re-implements them and verifies numerical parity against the unmodified upstream code.
+Cosmos-H-Surgical-Simulator model weights are licensed separately (NVIDIA Open Model License) and are not
+included in or downloaded by SurgOS.
+
+Data: scripts/fetch_openh_cholecystectomy.sh downloads part of NVIDIA's Open-H dataset
+(https://huggingface.co/datasets/nvidia/PhysicalAI-Robotics-Open-H-Embodiment), licensed CC BY 4.0.
+The data is not redistributed with SurgOS; cite the dataset when publishing results.

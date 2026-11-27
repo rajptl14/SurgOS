@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use SurgOS, please cite the software and the NVIDIA Cosmos-H-Surgical-Simulator it builds on."
+title: "SurgOS: action-aware reliability evaluation for action-conditioned surgical world models"
+version: 0.1.0
+license: Apache-2.0
+type: software
+authors:
+  - name: "SurgOS contributors"
+references:
+  - type: software
+    title: "Cosmos-H-Surgical-Simulator"
+    authors:
+      - name: "NVIDIA"
+    url: "https://github.com/NVIDIA-Medtech/Cosmos-H-Surgical-Simulator"

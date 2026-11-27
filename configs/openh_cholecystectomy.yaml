@@ -1,0 +1,16 @@
+# Real-data evaluation: NVIDIA Open-H CMR Versius cholecystectomy clips extracted with NVIDIA's pipeline.
+# Models: classical reference predictors (action-blind lower bounds). Add a Cosmos bundle for the same
+# clips (surgos.adapters.cosmos, GPU) to compare a real world model on identical inputs.
+name: Open-H cholecystectomy (real data)
+description: >
+  Real CMR Versius cholecystectomy video and 44-D robot actions (NVIDIA Open-H, CC BY 4.0), prepared with
+  NVIDIA's own data pipeline. Instrument masks are not included (no public validated segmentation model),
+  so GATC, TCD, tracking and ARC are reported as unavailable.
+bundles:
+  - ../workspace/imports/openh-cholecystectomy/bundles/hold
+  - ../workspace/imports/openh-cholecystectomy/bundles/flow
+output_root: ../workspace/runs
+workers: 4
+metrics:
+  counterfactual: {enabled: false}
+stats: {n_boot: 2000, stratify_by_dataset: true}
